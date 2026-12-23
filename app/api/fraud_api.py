@@ -26,35 +26,39 @@ predictor = FraudPredictor()
 # Load model on startup
 @app.on_event("startup")
 async def load_model():
-    model_path = os.getenv('MODEL_PATH', 'data/models/fraud_model.pkl')
-    try:
-        if os.path.exists(model_path):
-            predictor.load_model(model_path)
-            print(f"✅ Model loaded from {model_path}")
-        else:
-            print(f"⚠️ Model not found at {model_path}. Please train the model first.")
-    except Exception as e:
-        print(f"❌ Error loading model: {e}")
+    from app.models.demo import fit_demo
+    if path := os.getenv("MODEL_PATH"):
+        predictor.load_model(path)
+    else:
+        fit_demo(predictor)
+
+
+@app.get("/demo", include_in_schema=False)
+def dashboard():
+    from pathlib import Path
+    from fastapi.responses import FileResponse
+    return FileResponse(Path(__file__).with_name("demo.html"))
+
 
 # Pydantic models
 class Transaction(BaseModel):
     transaction_id: str
-    timestamp: str
+    timestamp: datetime
     customer_id: str
     merchant_id: str
     merchant_category: str
     customer_type: str
-    amount: float
-    distance_from_home: float
-    distance_from_last_transaction: float
-    ratio_to_median_purchase_price: float
-    repeat_retailer: int
-    used_chip: int
-    used_pin_number: int
-    online_order: int
+    amount: float = Field(ge=0, le=1e9)
+    distance_from_home: float = Field(ge=0, le=1e9)
+    distance_from_last_transaction: float = Field(ge=0, le=1e9)
+    ratio_to_median_purchase_price: float = Field(ge=0, le=1e9)
+    repeat_retailer: int = Field(ge=0, le=1)
+    used_chip: int = Field(ge=0, le=1)
+    used_pin_number: int = Field(ge=0, le=1)
+    online_order: int = Field(ge=0, le=1)
 
 class TransactionBatch(BaseModel):
-    transactions: List[Transaction]
+    transactions: List[Transaction] = Field(min_length=1, max_length=100)
 
 class PredictionResponse(BaseModel):
     transaction_id: str
@@ -96,7 +100,7 @@ async def predict_single(transaction: Transaction):
     
     try:
         # Convert to dict and predict
-        txn_dict = transaction.dict()
+        txn_dict = transaction.model_dump()
         result = predictor.predict_single(txn_dict)
         
         processing_time = (time.time() - start_time) * 1000  # in ms
@@ -123,7 +127,7 @@ async def predict_batch(batch: TransactionBatch):
     
     try:
         # Convert to DataFrame
-        transactions_list = [t.dict() for t in batch.transactions]
+        transactions_list = [t.model_dump() for t in batch.transactions]
         df = pd.DataFrame(transactions_list)
         
         # Make predictions

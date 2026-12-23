@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transaction review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f6;color:#102947;font:17px/1.5 system-ui}main{max-width:1060px;margin:auto;padding:6vh 4%}small{font-weight:700;letter-spacing:2px;color:#17695c}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-2px;margin:12px 0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));margin:32px 0;background:white;border-radius:18px;overflow:hidden}form,aside{padding:36px}aside{background:#102947;color:white}aside small{color:#77e6cc}input,button{width:100%;padding:12px;font:inherit;border:1px solid #adb9c7;border-radius:7px;margin:6px 0 18px}button{background:#106756;color:white;cursor:pointer;font-weight:600}output{display:block;font-size:56px;font-weight:700}meter{width:100%;height:22px}a{color:#17695c}
+</style><main><small>FRAUD DETECTION / SYNTHETIC DEMO</small><h1>Transaction review</h1>
+Change a simulated card purchase and compare the model’s response.
+<section><form><label>Purchase amount (USD)<input name="amount" type="number" step=".01" min="0" value="1250" required></label>
+<label>Distance from home (km)<input name="distance_from_home" type="number" min="0" step=".01" value="650" required></label>
+<label>Purchase / median amount<input name="ratio_to_median_purchase_price" type="number" step=".01" min="0" value="5" required></label><button>Score transaction</button></form>
+<aside aria-live="polite"><small>MODEL SCORE</small><output>—</output><meter min="0" max="1" value="0"></meter><h2>Ready</h2><p>Online payment · New retailer<br>No chip or PIN · 20 km since last purchase</p><p>For demonstration only. This score is not a verified probability of fraud.</p></aside></section>
+<a href="/docs">Explore the API</a></main>
+<script>
+const form=document.querySelector('form'),label=document.querySelector('h2'),score=document.querySelector('output'),bar=document.querySelector('meter');
+form.onsubmit=async e=>{
+ e.preventDefault();label.textContent='Scoring…';score.textContent='—';bar.value=0;
+ const row={transaction_id:'demo-001',timestamp:'2026-01-01T12:00:00',customer_id:'demo',merchant_id:'store',merchant_category:'retail',customer_type:'regular',distance_from_last_transaction:20,repeat_retailer:0,used_chip:0,used_pin_number:0,online_order:1};
+ for(const [k,v] of new FormData(form))row[k]=Number(v);
+ try{const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
+ if(!r.ok)throw Error();const x=await r.json();bar.value=x.fraud_probability;score.textContent=(bar.value*100).toFixed(1)+'%';label.textContent=x.risk_level+' risk';}
+ catch{label.textContent='Unable to score. Check inputs and API health.'}
+};form.requestSubmit();
+</script></html>
