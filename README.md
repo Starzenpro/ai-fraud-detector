@@ -1,10 +1,14 @@
 # Transaction risk explorer
 
+**[Try the live demo ↗](https://starzenpro.github.io/Starzenpro/#fraud)** · No sign-in or installation required.
+
+Change purchase details and compare scores from the exported random forest. The browser edition runs in JavaScript with sample data. Follow the local instructions below for the full application.
+
 Explore how a random forest responds to changes in a simulated card purchase. The FastAPI demo trains on 6,000 generated transactions at startup and scores requests in memory.
 
 ![Interactive transaction form with the random forest score and risk band](docs/demo.jpg)
 
-## Run the demo
+## Run locally
 
 Leave `MODEL_PATH` unset to use the seeded synthetic model. Run these commands from the repository root in a Bash terminal with Python 3.12.
 
