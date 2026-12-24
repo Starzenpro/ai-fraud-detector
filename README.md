@@ -1,8 +1,8 @@
 # Transaction risk explorer
 
-**[Try the live demo ↗](https://starzenpro.github.io/Starzenpro/#fraud)** · No sign-in or installation required.
+**[Open the live Python app ↗](https://starzenpro-fraud.streamlit.app/)** · [Instant browser version](https://starzenpro.github.io/Starzenpro/#fraud)
 
-Change purchase details and compare scores from the exported random forest. The browser edition runs in JavaScript with sample data. Follow the local instructions below for the full application.
+Score a fictional purchase with a server-trained random forest and compare two transactions. The [server app](cloud/streamlit_app.py) runs on Streamlit Community Cloud. If it is asleep, select the wake-up option and allow time for startup. Use sample data only. Temporary state can reset.
 
 Explore how a random forest responds to changes in a simulated card purchase. The FastAPI demo trains on 6,000 generated transactions at startup and scores requests in memory.
 
